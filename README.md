@@ -17,7 +17,9 @@ SRD learns a small policy that perturbs the **initial noise seed** of a frozen f
   where `σ` is a fixed exploration scale and `g_θ` is a simple MLP.
 - **Drift update**: for each sample `δ_i`,
 
-  $V(\delta_i) = \frac{\sum_j k(\delta_i, \delta'_j)\, w_j\, \delta'_j}{\sum_j k(\delta_i, \delta'_j)\, w_j} - \frac{\sum_{l \ne i} k(\delta_i, \delta_l)\, \delta_l}{\sum_{l \ne i} k(\delta_i, \delta_l)}, \qquad w_j = \mathrm{softmax}_j(r'_j / \beta)$
+```math
+V(\delta_i) = \frac{\sum_j k(\delta_i, \delta'_j)\, w_j\, \delta'_j}{\sum_j k(\delta_i, \delta'_j)\, w_j} - \frac{\sum_{l \ne i} k(\delta_i, \delta_l)\, \delta_l}{\sum_{l \ne i} k(\delta_i, \delta_l)}, \qquad w_j = \mathrm{softmax}_j(r'_j / \beta)
+```
 
   - Positive term: pulls toward high-reward samples of the previous policy (`δ'_j`, `r'_j`).
   - Negative term: pushes away from crowded samples of the current policy.
@@ -50,16 +52,39 @@ Repository layout:
 ├── train_drift.py                    # training script (all classes, saves results as .pt)
 ├── [SiT_drift_training].ipynb        # low- vs high-frequency perturbation, drift test training, comparison with GRPO
 ├── [train check].ipynb               # loads results_drift_concepts/*.pt: before/after rarity histogram, 3×3 image grids
-├── SiT/                              # https://github.com/willisma/SiT (models.py, download.py)
+├── SiT/                              # SiT code (models.py, download.py)
 ├── Rarity-Score-main/src/            # rarity_score.py, improved_precision_recall.py
 └── pretrained_models/
-    └── SiT-XL-2-256x256.pt           # downloaded automatically on first run
+    └── SiT-XL-2-256x256.pt           # SiT-XL/2 checkpoint
 ```
 
-- The SD VAE (`stabilityai/sd-vae-ft-ema`) is downloaded automatically from Hugging Face.
-- Real images come from the ImageNet-1k training set in parquet shards (`train-*.parquet`). For each class, all training images (about 1,300, resized to 256 × 256) define the real manifold for the Rarity Score.
-- Edit the paths to match your machine: `sys.path` and `IMAGENET_DIR` at the top of `train_drift.py`, and `YOUR_DIR` and `IMAGENET_DIR` in `[SiT_drift_training].ipynb`.
+### 1. SiT code and checkpoint
 
+```bash
+git clone https://github.com/willisma/SiT.git
+```
+
+- The checkpoint is downloaded automatically on the first run: `find_model('SiT-XL-2-256x256.pt')` saves it to `pretrained_models/` under the directory where you run the script.
+- To download it manually, use the pre-trained SiT-XL/2 (256×256) link in the [SiT README](https://github.com/willisma/SiT) and save it as `pretrained_models/SiT-XL-2-256x256.pt`.
+- The SD VAE (`stabilityai/sd-vae-ft-ema`) is downloaded automatically from Hugging Face.
+
+### 2. ImageNet-1k (real images for the Rarity Score)
+
+We use the parquet version of ImageNet-1k on Hugging Face ([ILSVRC/imagenet-1k](https://huggingface.co/datasets/ILSVRC/imagenet-1k)). It is a gated dataset, so first accept the ImageNet terms of access on the dataset page, then log in and download the training shards:
+
+```bash
+pip install -U huggingface_hub
+hf auth login                         # paste a Hugging Face access token
+hf download ILSVRC/imagenet-1k --repo-type dataset --include "data/train-*" --local-dir imagenet-1k
+```
+
+- Set `IMAGENET_DIR = 'imagenet-1k/data'` in `train_drift.py` and `[SiT_drift_training].ipynb`.
+- Images of one class are spread across all shards, so download every training shard (`train-*.parquet`).
+- For each class, all training images (about 1,300, resized to 256 × 256) define the real manifold for the Rarity Score.
+
+### 3. Paths
+
+Edit the paths to match your machine: `sys.path` and `IMAGENET_DIR` at the top of `train_drift.py`, and `YOUR_DIR` and `IMAGENET_DIR` in `[SiT_drift_training].ipynb`.
 ## Usage
 
 ```bash
