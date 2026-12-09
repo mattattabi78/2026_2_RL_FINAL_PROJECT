@@ -17,7 +17,7 @@ SRD learns a small policy that perturbs the **initial noise seed** of a frozen f
   where `σ` is a fixed exploration scale and `g_θ` is a simple MLP.
 - **Drift update**: for each sample `δ_i`,
 
-  $$V(\delta_i) = \frac{\sum_j k(\delta_i, \delta'_j)\, w_j\, \delta'_j}{\sum_j k(\delta_i, \delta'_j)\, w_j} - \frac{\sum_{l \ne i} k(\delta_i, \delta_l)\, \delta_l}{\sum_{l \ne i} k(\delta_i, \delta_l)}, \qquad w_j = \mathrm{softmax}_j(r'_j / \beta)$$
+  $V(\delta_i) = \frac{\sum_j k(\delta_i, \delta'_j)\, w_j\, \delta'_j}{\sum_j k(\delta_i, \delta'_j)\, w_j} - \frac{\sum_{l \ne i} k(\delta_i, \delta_l)\, \delta_l}{\sum_{l \ne i} k(\delta_i, \delta_l)}, \qquad w_j = \mathrm{softmax}_j(r'_j / \beta)$
 
   - Positive term: pulls toward high-reward samples of the previous policy (`δ'_j`, `r'_j`).
   - Negative term: pushes away from crowded samples of the current policy.
