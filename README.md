@@ -2,7 +2,7 @@
 
 2026 Introduction to Reinforcement Learning — final project 20211044 손정우
 
-**Report (PDF)**: [Google Drive](GOOGLE_DRIVE_LINK)
+**Report (PDF)**: [https://drive.google.com/file/d/1TwF0IWkYph3IBeNI9S_jX3-2Y8uCEgeX/view?usp=sharing](GOOGLE_DRIVE_LINK)
 
 SRD learns a small policy that perturbs the **initial noise seed** of a frozen flow-matching model (SiT-XL/2) so that the generated image becomes **rarer**, measured by the Rarity Score. The generator is never fine-tuned; only the seed changes.
 
